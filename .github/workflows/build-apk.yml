@@ -47,6 +47,17 @@ jobs:
           key: ff7-${{ runner.os }}-${{ hashFiles('patches/**', 'tools/setup.ps1', 'tools/fetch_deps.sh', 'tools/build_device_kit.sh') }}
           restore-keys: ff7-${{ runner.os }}-
 
+      - name: Pre-fetch pinned commits that are not on any branch
+        run: |
+          mkdir -p external
+          fetch_pin() {
+            [ -d "external/$1" ] || git clone -q "https://github.com/julianxhokaxhiu/$1.git" "external/$1"
+            git -C "external/$1" fetch -q origin "$2"
+          }
+          fetch_pin bx   c99974204c15405b69647d5097af1102e6210c91
+          fetch_pin bimg 671fe06dd7012a1ab85aa931019ed16112909756
+          fetch_pin bgfx 1f93b90898dcc492587b617b397e2d2285dcd0ec
+
       - name: Build everything (tools/build_all.sh)
         env:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
