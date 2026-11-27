@@ -58,6 +58,17 @@ jobs:
           fetch_pin bimg 671fe06dd7012a1ab85aa931019ed16112909756
           fetch_pin bgfx 1f93b90898dcc492587b617b397e2d2285dcd0ec
 
+      - name: Patch FFmpeg script for runner paths
+        run: |
+          python - << 'PY'
+          p = 'tools/build_ffmpeg_android.sh'
+          s = open(p).read()
+          marker = "sed -i 's|/\\([a-z]\\)/Users/|\\U\\1\\E:/Users/|g' Makefile ffbuild/config.mak\n"
+          add = marker + 'for _p in "$ROOT" "$ANDROID_SDK_ROOT"; do\n  sed -i "s|$_p|$(cygpath -m "$_p")|g" Makefile ffbuild/config.mak\ndone\n'
+          assert marker in s
+          open(p, 'w').write(s.replace(marker, add))
+          PY
+
       - name: Build everything (tools/build_all.sh)
         env:
           ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
